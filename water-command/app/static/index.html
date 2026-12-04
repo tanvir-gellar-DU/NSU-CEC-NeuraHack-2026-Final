@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NRW Command – Leak Prioritization</title>
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">◆</div>
+    <div>
+      <div class="title">NRW Command</div>
+      <div class="subtitle">Water Loss &amp; Leak Prioritization · decision support (advisory)</div>
+    </div>
+  </div>
+  <div class="status-strip" id="statusStrip"></div>
+  <div class="who">
+    <select id="roleSel" title="Operator role">
+      <option value="coordinator">Control-room coordinator</option>
+      <option value="crew_lead">Crew / leak-detection lead</option>
+      <option value="nrw_analyst">NRW analyst</option>
+    </select>
+    <input id="actorInp" value="coordinator.demo" title="Your name (audit actor)" maxlength="60">
+  </div>
+</header>
+<div id="banners"></div>
+<nav class="tabs" id="tabs">
+  <button data-tab="command" class="active">Command queue</button>
+  <button data-tab="cases">Cases</button>
+  <button data-tab="reports">Citizen reports</button>
+  <button data-tab="ops">Scenarios &amp; resilience</button>
+  <button data-tab="ingest">Ingest log</button>
+  <button data-tab="audit">Audit</button>
+</nav>
+
+<main>
+  <section id="tab-command" class="tab active">
+    <div class="cmd-grid">
+      <div class="panel queue-panel">
+        <div class="panel-h">
+          <span>Ranked investigation queue</span>
+          <span class="muted small" id="queueMeta"></span>
+        </div>
+        <div class="legend small">
+          <span><i class="sw t"></i>Temporal</span><span><i class="sw h"></i>Hydraulic</span>
+          <span><i class="sw r"></i>Reports</span><span><i class="sw i"></i>Impact</span>
+        </div>
+        <div id="queue" class="queue"></div>
+      </div>
+      <div class="panel map-panel">
+        <div id="map"></div>
+        <div class="map-legend small">
+          <span><i class="dot hi"></i>priority ≥ 50</span><span><i class="dot md"></i>20–50</span>
+          <span><i class="dot lo"></i>&lt; 20</span><span>🏥 critical site</span><span><i class="dot rp"></i>report</span>
+        </div>
+      </div>
+      <div class="panel detail-panel" id="detail">
+        <div class="empty">Select a queue item to inspect evidence.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-cases" class="tab">
+    <div class="panel"><div class="panel-h"><span>Cases (human-owned)</span>
+      <a class="btn ghost" href="/api/audit/export.csv">Export audit CSV</a></div>
+      <div id="casesTbl"></div></div>
+    <div class="panel" style="margin-top:10px"><div class="panel-h"><span>Work orders (utility system of record)</span>
+      <span class="muted small">Cases link to the DMA's open work order; closing a work order (Scenario E) closes the linked case</span></div>
+      <div id="woTbl"></div></div>
+  </section>
+
+  <section id="tab-reports" class="tab">
+    <div class="panel"><div class="panel-h"><span>Citizen reports – dedup clusters, language &amp; place resolution</span></div>
+      <div id="reportsView"></div></div>
+  </section>
+
+  <section id="tab-ops" class="tab">
+    <div class="ops-grid">
+      <div class="panel"><div class="panel-h"><span>Scenario replay (Data_Pack/scenarios)</span></div>
+        <div id="scenarioBtns" class="btn-col"></div>
+        <div class="row gap">
+          <button class="btn warn" id="resetBtn">Reset to baseline</button>
+          <button class="btn" id="invalidBtn">Run invalid-ingest test</button>
+          <button class="btn" id="holdoutBtn">Run holdout self-test</button>
+        </div>
+        <pre id="opsOut" class="out"></pre>
+      </div>
+      <div class="panel"><div class="panel-h"><span>Resilience – fault injection</span></div>
+        <div class="faults" id="faults"></div>
+        <p class="small muted">Turning a role off shows "one role down → fuse remaining roles; surface gap".
+          Model service down → fallback ranker + manual review. Database unavailable → cached snapshot, read-only UI.</p>
+        <div class="panel-h sub"><span>Upload ingest file</span></div>
+        <div class="row gap">
+          <select id="upEntity">
+            <option>dma_metrics</option><option>citizen_reports</option><option>work_orders</option>
+            <option>pressure_events</option><option>pressure_feed_status</option><option>work_order_update</option>
+          </select>
+          <input type="file" id="upFile">
+          <button class="btn" id="upBtn">Ingest</button>
+        </div>
+      </div>
+      <div class="panel wide"><div class="panel-h"><span>Role ablation – does every role change the ranking?</span></div>
+        <div id="ablation"></div></div>
+      <div class="panel wide"><div class="panel-h"><span>Fusion policy rules</span><span class="muted small" id="policyVer"></span></div>
+        <pre id="rulesTxt" class="out"></pre></div>
+    </div>
+  </section>
+
+  <section id="tab-ingest" class="tab">
+    <div class="ops-grid">
+      <div class="panel wide"><div class="panel-h"><span>Rejected rows (validated against Data_Pack/schemas)</span></div><div id="rejTbl"></div></div>
+      <div class="panel wide"><div class="panel-h"><span>Ingest runs</span></div><div id="runsTbl"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-audit" class="tab">
+    <div class="panel"><div class="panel-h"><span>Audit trail (cases + work orders)</span>
+      <a class="btn ghost" href="/api/audit/export.csv">Export CSV</a></div><div id="auditTbl"></div></div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# docker compose up --build                         -> app on http://localhost:8000
+# docker compose --profile monitoring up --build    -> + Prometheus :9090 + Grafana :3000
+services:
+  app:
+    build: .
+    image: nrw-command:1.0.0
+    ports: ["${APP_PORT:-8000}:8000"]
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    volumes:
+      - ${DATA_PACK_DIR:-../Data_Pack}:/data/Data_Pack:ro
+      - appdata:/app/var
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["monitoring"]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+    depends_on: [app]
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    profiles: ["monitoring"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  appdata:

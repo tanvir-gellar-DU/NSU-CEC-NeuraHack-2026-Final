@@ -1,0 +1,10 @@
+# local environment / generated
+.venv/
+**/var/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+*.zip
+# organisers' problem statement (not redistributed)
+NeuraHack_2026___AI_Hackathon_Problem_Statement.pdf

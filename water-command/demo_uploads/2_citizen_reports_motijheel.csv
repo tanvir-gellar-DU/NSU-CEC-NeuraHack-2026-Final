@@ -1,0 +1,4 @@
+report_id,ts,channel,text,language,landmark,dma_id_hint,lat,lon,duplicate_of
+RPT-DEMO-01,2025-12-02T04:10:00Z,call_center,মতিঝিলে রাস্তায় পানি বের হচ্ছে পাইপ ফেটে গেছে,bn,Motijheel,,23.7310,90.4178,
+RPT-DEMO-02,2025-12-02T04:40:00Z,app,Motijheel e pani leak hocche rastay,en,Motijheel,,23.7305,90.4170,
+RPT-DEMO-03,2025-12-02T05:05:00Z,social,মতিঝিলে রাস্তায় পানি বের হচ্ছে পাইপ ফেটে গেছে!!,bn,Motijheel,,,,

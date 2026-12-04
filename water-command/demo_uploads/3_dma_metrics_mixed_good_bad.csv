@@ -1,0 +1,6 @@
+dma_id,ts,metered_consumption_kl,night_flow_kl_h,inflow_kl,data_quality_flags,ground_truth_tag
+DMA-UTT-011,2025-12-02T00:00:00Z,399.0,11.3,406.0,ok,
+DMA-UTT-011,2025-12-02T12:00:00Z,-20.0,11.3,406.0,ok,
+DMA-ABC-123,2025-12-02T00:00:00Z,300.0,9.0,310.0,ok,
+DMA-UTT-011,yesterday,399.0,11.3,406.0,ok,
+DMA-UTT-011,2025-12-02T18:00:00Z,399.0,40.0,406.0,ok,
