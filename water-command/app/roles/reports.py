@@ -8,8 +8,7 @@ Pipeline per report:
   4. tag symptom (no_water / low_pressure / leak_visible / off_topic / vague) with a bilingual lexicon
 Then per DMA:
   5. near-duplicate clustering (union-find): explicit duplicate_of, char n-gram TF-IDF cosine >= 0.75,
-     same landmark+symptom signature on the same channel within 3 h (echo/repost), and optional
-     multilingual sentence-embedding similarity if a model is present in models/report_encoder
+     same landmark+symptom signature on the same channel within 3 h (echo/repost)
   6. evidence weight counts each *cluster* once, by its most credible channel (social = 0.5), times
      symptom relevance and recency, so a viral repost burst cannot look like many independent witnesses.
 """
@@ -25,7 +24,6 @@ from rapidfuzz import fuzz
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from .. import config
 from .common import RoleOutput, clip, ev, fmt_ts, haversine_m
 
 ROLE = "reports"
@@ -161,24 +159,6 @@ class Gazetteer:
                     reason="no landmark/alias/coordinates matched")
 
 
-_ENCODER = {"loaded": False, "model": None}
-
-
-def _encoder():
-    """Optional multilingual sentence encoder (e.g. fine-tuned on Colab) placed in models/report_encoder."""
-    if not _ENCODER["loaded"]:
-        _ENCODER["loaded"] = True
-        path = config.MODELS_DIR / "report_encoder"
-        if path.exists():
-            try:
-                from sentence_transformers import SentenceTransformer  # optional dependency
-                _ENCODER["model"] = SentenceTransformer(str(path), device="cpu")
-                log.info("report encoder loaded from models/report_encoder")
-            except Exception as exc:  # noqa: BLE001
-                log.warning("report encoder unavailable (%s); TF-IDF + lexicon only", exc)
-    return _ENCODER["model"]
-
-
 def analyse_reports(reports, landmarks, dma):
     """Enrich every report (language, DMA, symptom) and cluster near-duplicates. Pure function."""
     gaz = Gazetteer(landmarks, dma)
@@ -220,14 +200,6 @@ def analyse_reports(reports, landmarks, dma):
     idx = {r["report_id"]: i for i, r in enumerate(recs)}
     sim = cosine_similarity(TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4)).fit_transform(
         [r["norm"] or "_" for r in recs]))
-    enc = _encoder()
-    esim = None
-    if enc is not None:
-        try:
-            emb = enc.encode([r["text"] for r in recs], normalize_embeddings=True)
-            esim = np.asarray(emb) @ np.asarray(emb).T
-        except Exception:  # noqa: BLE001
-            esim = None
     for i, r in enumerate(recs):
         d = r.get("duplicate_of")
         if isinstance(d, str) and d in idx:
@@ -243,8 +215,6 @@ def analyse_reports(reports, landmarks, dma):
                 continue
             if sim[i, j] >= 0.75:
                 union(i, j, f"text similarity {sim[i, j]:.2f} with {recs[i]['report_id']}")
-            elif esim is not None and esim[i, j] >= 0.85:
-                union(i, j, f"embedding similarity {esim[i, j]:.2f} with {recs[i]['report_id']}")
             elif (recs[i]["landmark_id"] and recs[i]["landmark_id"] == recs[j]["landmark_id"]
                   and recs[i]["symptom"] == recs[j]["symptom"] and recs[i]["channel"] == recs[j]["channel"]
                   and recs[i]["symptom"] not in ("vague", "ambiguous")):
@@ -344,5 +314,5 @@ def run(ctx):
                   "channels": channels, "center": center, "language_mismatches": mism,
                   "clusters": [{k: v for k, v in c.items() if k != "last_dt"} for c in cs],
                   "symptoms": sym_counts, "symptoms_raw": pd.Series([r["symptom"] for r in rs]).value_counts().to_dict(),
-                  "encoder": "multilingual-encoder" if _ENCODER["model"] else "tfidf+lexicon"})
+                  "encoder": "tfidf+lexicon"})
     return outputs

@@ -115,7 +115,7 @@ See [docs/LOADTEST.md](docs/LOADTEST.md). Result: 0 errors over about 9,000 requ
 (default `2025-12-01T18:00:00Z`), `HISTORY_DAYS` (35), `HISTORY_SEED`, `ADMIN_TOKEN` (if set, fault/reset endpoints
 require the `X-Admin-Token` header), `GRAFANA_ADMIN_PASSWORD`. No secrets are hard-coded.
 
-## Optional GPU / Colab models
-`notebooks/train_and_validate.ipynb` can fine-tune a multilingual report encoder and export it into
-`models/report_encoder/`. If that folder or `sentence-transformers` is absent, R3 uses TF-IDF plus a lexicon. All
-`models/*.joblib` files are optional: roles train small CPU models at startup when the files are missing.
+## Models
+All models are small and trained on CPU at startup in about a second (fixed seeds): the R1 IsolationForest on
+clean history and the R2 logistic regression on synthetic episodes. No GPU or pre-trained model is used.
+Optionally, `models/temporal_iforest.joblib` or `models/hydraulic_logreg.joblib` replaces the startup model.

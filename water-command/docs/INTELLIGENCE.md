@@ -188,7 +188,6 @@ thresholds and worked examples.
   * an explicit `duplicate_of`
   * character n-gram TF-IDF cosine ≥ 0.75
   * same landmark + symptom + channel (a repost echo)
-  * optionally, multilingual embedding similarity ≥ 0.85 (when `models/report_encoder` exists)
 * **Credibility:** each cluster counts once, at the weight of its best channel (app/call centre/ward booth
   1.0, social 0.5). That is multiplied by symptom relevance and recency (≤6 h 1.0, ≤24 h 0.5, ≤72 h 0.2).
   Score = 1 − exp(−effective/2.5).
@@ -261,5 +260,5 @@ order, raw report count). Confidence is 0.3 and every item is `review_required`.
   surges (all labelled `demand_surge`), **0/80** normal days. Small leaks (≈5%) sit inside normal noise and
   are caught later by CUSUM as they grow. That is the honest sensitivity floor.
 * **Limits:** with 8 DMAs and a few labelled days, these are behaviour tests, not statistical accuracy
-  estimates. The notebook (`notebooks/train_and_validate.ipynb`) shows how to measure precision/recall on
-  generated leak episodes and how to train replacement models.
+  estimates. `scripts/eval_synthetic_episodes.py` measures detection and false alarms on generated leak
+  episodes.
