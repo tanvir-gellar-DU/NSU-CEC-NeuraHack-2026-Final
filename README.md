@@ -5,6 +5,8 @@ NeuraHack 2026 Final (NSU CEC). Decision support for a water-utility control roo
 ranked investigation queue with honest confidence, human-owned cases and a full audit trail. Nothing is
 auto-dispatched.
 
+**Live demo:** https://nrw-command-share.onrender.com
+
 | Folder | Contents |
 |---|---|
 | [`water-command/`](water-command/) | The application: code, tests, Docker, docs, load test. **Start with [water-command/README.md](water-command/README.md)** |
